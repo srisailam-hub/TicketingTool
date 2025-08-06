@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>IT Ticketing Tool</title>
+<style>
+  :root {
+    --color-bg-light: #f0f2f5;
+    --color-bg-dark: #1e1e2f;
+    --color-text-light: #333;
+    --color-text-dark: #eee;
+    --color-primary: #4a90e2;
+    --color-error: #e94b3cff;
+    --color-success: #4caf50;
+  }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--color-bg-light);
+    color: var(--color-text-light);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 10px;
+    transition: background 0.3s, color 0.3s;
+  }
+  body.dark {
+    background: var(--color-bg-dark);
+    color: var(--color-text-dark);
+  }
+  h1, h2, h3 {
+    margin-top: 0;
+    font-weight: 600;
+  }
+  button {
+    background: var(--color-primary);
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background 0.2s;
+  }
+  button:hover {
+    background: #357abd;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    margin-bottom: 15px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    transition: border-color 0.3s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--color-primary);
+    outline: none;
+  }
+  .container {
+    width: 100%;
+    max-width: 480px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.15);
+    padding: 25px 30px;
+  }
+  body.dark .container {
+    background: #2a2a40;
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.6);
+  }
+  label {
+    font-weight: 600;
+    display: block;
+  }
+  .error {
+    color: var(--color-error);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .success {
+    color: var(--color-success);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .theme-toggle {
+    margin-left: auto;
+    cursor: pointer;
+    user-select: none;
+    font-weight: 600;
+  }
+  .ticket {
+    background: #f9f9f9;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    padding: 15px 18px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.05);
+  }
+  body.dark .ticket {
+    background: #39395a;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.3);
+  }
+  .ticket-header {
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .ticket-detail {
+    margin: 5px 0;
+  }
+  select.status-select {
+    width: auto;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  nav {
+    margin-bottom: 20px;
+    text-align: right;
+  }
+  nav button {
+    background: transparent;
+    color: var(--color-primary);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--color-primary);
+    margin-left: 10px;
+  }
+  nav button:hover {
+    background: var(--color-primary);
+    color: white;
+  }
+  .welcome {
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  textarea {
+    resize: vertical;
+  }
+  /* Scrollbar for tickets container */
+  #ticketsContainer {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+  #ticketsContainer::-webkit-scrollbar {
+    width: 8px;
+  }
+  #ticketsContainer::-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 10px;
+  }
+  /* Delete button styling */
+  .btn-delete {
+    background: #e94b3cff;
+    padding: 5px 12px;
+    font-size: 0.9rem;
+    border-radius: 6px;
+    margin-left: 10px;
+  }
+  .btn-delete:hover {
+    background: #bf3a33;
+  }
+  #exportBtn {
+    background: #4caf50;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+  }
+  #exportBtn:hover {
+    background: #388e3c;
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="loginPage">
+  <h2>Login to IT Ticketing Tool</h2>
+  <label for="loginRole">Role:</label>
+  <select id="loginRole" onchange="onRoleChange()">
+    <option value="user">User</option>
+    <option value="admin">Admin</option>
+  </select>
+
+  <div id="userLoginFields">
+    <label for="loginUserSelect">Username:</label>
+    <select id="loginUserSelect">
+      <option value="" disabled selected>Select username</option>
+      <option>Prem Dasari</option>
+      <option>Karthik Muthuraman</option>
+      <option>Santhiya</option>
+      <option>Mahesh</option>
+      <option>Lavan kumar</option>
+      <option>Harish</option>
+      <option>Amisha</option>
+      <option>Yernikumar</option>
+      <option>Yaswanth</option>
+      <option>Hemanth</option>
+      <option>Joythi</option>
+      <option>Kavya</option>
+      <option>Rupini</option>
+      <option>Shiva</option>
+      <option>Prashanth</option>
+      <option>Hanumanth chandra</option>
+      <option>Aman</option>
+      <option>Ramya</option>
+      <option>Teja</option>
+      <option>Praharsha</option>
+    </select>
+  </div>
+
+  <div id="adminLoginFields" style="display:none;">
+    <label for="loginUserAdmin">Username:</label>
+    <input type="text" id="loginUserAdmin" value="admin" disabled />
+    <label for="loginPass">Password:</label>
+    <input type="password" id="loginPass" placeholder="Enter password" />
+  </div>
+
+  <button onclick="handleLogin()">Login</button>
+  <p class="error" id="loginError" style="display:none;"></p>
+</div>
+
+<div class="container hidden" id="userPanel">
+  <nav>
+    <span class="welcome" id="userWelcome"></span>
+    <button onclick="logout()">Logout</button>
+    <span class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓</span>
+  </nav>
+
+  <h2>Raise a New Ticket</h2>
+  <label for="ticketSubject">Subject:</label>
+  <input type="text" id="ticketSubject" placeholder="Brief summary" />
+  <label for="ticketDescription">Description:</label>
+  <textarea id="ticketDescription" rows="5" placeholder="Describe your issue"></textarea>
+  <label for="ticketCategory">Category:</label>
+  <select id="ticketCategory">
+    <option value="" disabled selected>Select category</option>
+    <option>Hardware</option>
+    <option>Software</option>
+    <option>Network</option>
+    <option>Other</option>
+  </select>
+  <label for="ticketPriority">Priority:</label>
+  <select id="ticketPriority">
+    <option value="" disabled selected>Select priority</option>
+    <option>Low</option>
+    <option>Medium</option>
+    <option>High</option>
+  </select>
+  <button onclick="submitTicket()">Submit Ticket</button>
+  <p class="success" id="ticketSuccess" style="display:none;"></p>
+
+  <hr style="margin: 25px 0;"/>
+
+  <h2>Your Previous Tickets</h2>
+  <div id="userTicketsContainer"></div>
+</div>
+
+<div class="container hidden" id="adminPanel">
+  <nav>
+    <span class="welcome" id="adminWelcome"></span>
+    <button onclick="logout()">Logout</button>
+    <span class="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">🌓</span>
+  </nav>
+
+  <div class="flex-between" style="margin-bottom: 15px;">
+    <h2>
+      All Tickets <span id="adminNotification" style="background: red; color: white; font-size: 0.9rem; padding: 2px 8px; border-radius: 50%; margin-left: 10px;">0</span>
+    </h2>
+    <div>
+      <label for="filterStatus">Filter by Status:</label>
+      <select id="filterStatus" onchange="renderTickets()">
+        <option value="">All</option>
+        <option>Open</option>
+        <option>In Progress</option>
+        <option>Closed</option>
+      </select>
+      <button id="exportBtn" title="Export all tickets as CSV">Export Tickets</button>
+    </div>
+  </div>
+
+  <div id="ticketsContainer"></div>
+</div>
+
+<script>
+ 
+
+
+
+  const API_BASE = '/api';
+
+const NetworkAPI = {
+  getTickets() {
+    return fetch(`${API_BASE}/tickets`).then(res => res.json());
+  },
+
+  addTicket(ticket) {
+    return fetch(`${API_BASE}/tickets`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ticket)
+    });
+  },
+
+  updateTicket(updatedTicket) {
+    return fetch(`${API_BASE}/tickets/${updatedTicket.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedTicket)
+    });
+  },
+
+  deleteTicket(id) {
+    return fetch(`${API_BASE}/tickets/${id}`, { method: 'DELETE' });
+  }
+};
+
+  // App state
+  let currentUser = null;
+  let currentRole = null;
+  let tickets = [];
+
+  function onRoleChange() {
+    const role = document.getElementById('loginRole').value;
+    if (role === 'user') {
+      document.getElementById('userLoginFields').style.display = 'block';
+      document.getElementById('adminLoginFields').style.display = 'none';
+    } else {
+      document.getElementById('userLoginFields').style.display = 'none';
+      document.getElementById('adminLoginFields').style.display = 'block';
+    }
+  }
+
+  function handleLogin() {
+    const role = document.getElementById('loginRole').value;
+    if (role === 'user') {
+      const userSelect = document.getElementById('loginUserSelect');
+      const username = userSelect.value;
+      if (!username) {
+        showLoginError('Please select a username.');
+        return;
+      }
+      currentUser = username;
+      currentRole = 'user';
+      loginSuccess();
+    } else {
+      // admin login
+      const password = document.getElementById('loginPass').value;
+      if (password === 'admin123') {
+        currentUser = 'admin';
+        currentRole = 'admin';
+        loginSuccess();
+      } else {
+        showLoginError('Invalid admin password.');
+      }
+    }
+  }
+
+  function showLoginError(msg) {
+    const errorElem = document.getElementById('loginError');
+    errorElem.textContent = msg;
+    errorElem.style.display = 'block';
+  }
+
+  function clearLoginError() {
+    const errorElem = document.getElementById('loginError');
+    errorElem.style.display = 'none';
+  }
+
+  function loginSuccess() {
+    clearLoginError();
+    document.getElementById('loginPage').classList.add('hidden');
+    if (currentRole === 'user') {
+      document.getElementById('userPanel').classList.remove('hidden');
+      document.getElementById('userWelcome').textContent = `Welcome, ${currentUser}`;
+      loadUserTickets();
+    } else if (currentRole === 'admin') {
+      document.getElementById('adminPanel').classList.remove('hidden');
+      document.getElementById('adminWelcome').textContent = `Welcome, Admin`;
+      loadAllTickets();
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    currentRole = null;
+    tickets = [];
+    document.getElementById('userPanel').classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    document.getElementById('loginPage').classList.remove('hidden');
+    clearForm();
+  }
+
+  function clearForm() {
+    document.getElementById('ticketSubject').value = '';
+    document.getElementById('ticketDescription').value = '';
+    document.getElementById('ticketCategory').value = '';
+    document.getElementById('ticketPriority').value = '';
+    document.getElementById('ticketSuccess').style.display = 'none';
+  }
+
+  // Submit a new ticket
+  function submitTicket() {
+    const subject = document.getElementById('ticketSubject').value.trim();
+    const description = document.getElementById('ticketDescription').value.trim();
+    const category = document.getElementById('ticketCategory').value;
+    const priority = document.getElementById('ticketPriority').value;
+
+    if (!subject || !description || !category || !priority) {
+      alert('Please fill in all ticket fields.');
+      return;
+    }
+
+    const newTicket = {
+      id: 'TCKT-' + Date.now(),
+      user: currentUser,
+      subject,
+      description,
+      category,
+      priority,
+      status: 'Open',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+
+    NetworkAPI.addTicket(newTicket).then(() => {
+      document.getElementById('ticketSuccess').textContent = 'Ticket submitted successfully!';
+      document.getElementById('ticketSuccess').style.display = 'block';
+      clearForm();
+      loadUserTickets();
+      loadAllTickets(); // update admin view if open
+    });
+  }
+
+  // Load tickets for current user
+  function loadUserTickets() {
+    NetworkAPI.getTickets().then(allTickets => {
+      tickets = allTickets.filter(t => t.user === currentUser);
+      renderUserTickets();
+    });
+  }
+
+  // Render user's tickets
+  function renderUserTickets() {
+    const container = document.getElementById('userTicketsContainer');
+    container.innerHTML = '';
+
+    if (tickets.length === 0) {
+      container.textContent = 'No tickets found.';
+      return;
+    }
+
+    tickets.forEach(ticket => {
+      const div = document.createElement('div');
+      div.className = 'ticket';
+      div.innerHTML = `
+        <div class="ticket-header">${ticket.subject} (${ticket.status})</div>
+        <div class="ticket-detail"><strong>Category:</strong> ${ticket.category}</div>
+        <div class="ticket-detail"><strong>Priority:</strong> ${ticket.priority}</div>
+        <div class="ticket-detail"><strong>Description:</strong> ${ticket.description}</div>
+        <div class="ticket-detail"><small>Created: ${new Date(ticket.createdAt).toLocaleString()}</small></div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  // Load all tickets (admin)
+  function loadAllTickets() {
+    NetworkAPI.getTickets().then(allTickets => {
+      tickets = allTickets;
+      updateAdminNotification();
+      renderTickets();
+    });
+  }
+
+  // Update notification badge for new open tickets
+  function updateAdminNotification() {
+    const openCount = tickets.filter(t => t.status === 'Open').length;
+    const notif = document.getElementById('adminNotification');
+    notif.textContent = openCount;
+    notif.style.display = openCount > 0 ? 'inline-block' : 'none';
+  }
+
+  // Render tickets in admin panel with filter
+  function renderTickets() {
+    const filterStatus = document.getElementById('filterStatus').value;
+    const container = document.getElementById('ticketsContainer');
+    container.innerHTML = '';
+
+    let filteredTickets = tickets;
+    if (filterStatus) {
+      filteredTickets = tickets.filter(t => t.status === filterStatus);
+    }
+
+    if (filteredTickets.length === 0) {
+      container.textContent = 'No tickets found.';
+      return;
+    }
+
+    filteredTickets.forEach(ticket => {
+      const div = document.createElement('div');
+      div.className = 'ticket';
+
+      div.innerHTML = `
+        <div class="ticket-header">${ticket.subject}</div>
+        <div class="ticket-detail"><strong>User:</strong> ${ticket.user}</div>
+        <div class="ticket-detail"><strong>Category:</strong> ${ticket.category}</div>
+        <div class="ticket-detail"><strong>Priority:</strong> ${ticket.priority}</div>
+        <div class="ticket-detail"><strong>Status:</strong> 
+          <select class="status-select" onchange="changeStatus('${ticket.id}', this.value)">
+            <option ${ticket.status === 'Open' ? 'selected' : ''}>Open</option>
+            <option ${ticket.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+            <option ${ticket.status === 'Closed' ? 'selected' : ''}>Closed</option>
+          </select>
+          <button class="btn-delete" title="Delete ticket" onclick="deleteTicket('${ticket.id}')">Delete</button>
+        </div>
+        <div class="ticket-detail"><strong>Description:</strong> ${ticket.description}</div>
+        <div class="ticket-detail"><small>Created: ${new Date(ticket.createdAt).toLocaleString()}</small></div>
+        <div class="ticket-detail"><small>Last Updated: ${new Date(ticket.updatedAt).toLocaleString()}</small></div>
+      `;
+
+      container.appendChild(div);
+    });
+  }
+
+  // Change ticket status (admin)
+  function changeStatus(id, newStatus) {
+    const ticket = tickets.find(t => t.id === id);
+    if (!ticket) return;
+
+    ticket.status = newStatus;
+    ticket.updatedAt = new Date().toISOString();
+
+    NetworkAPI.updateTicket(ticket).then(() => {
+      loadAllTickets();
+      loadUserTickets();
+    });
+  }
+
+  // Delete ticket (admin)
+  function deleteTicket(id) {
+    if (!confirm('Are you sure you want to delete this ticket?')) return;
+
+    NetworkAPI.deleteTicket(id).then(() => {
+      loadAllTickets();
+      loadUserTickets();
+    });
+  }
+
+  // Theme toggle
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+  }
+
+  // Export tickets as CSV (admin)
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    if (tickets.length === 0) {
+      alert('No tickets to export.');
+      return;
+    }
+
+    let csv = 'Ticket ID,User,Subject,Category,Priority,Status,Description,Created At,Updated At\n';
+    tickets.forEach(t => {
+      const row = [
+        `"${t.id}"`,
+        `"${t.user}"`,
+        `"${t.subject.replace(/"/g, '""')}"`,
+        `"${t.category}"`,
+        `"${t.priority}"`,
+        `"${t.status}"`,
+        `"${t.description.replace(/"/g, '""')}"`,
+        `"${new Date(t.createdAt).toLocaleString()}"`,
+        `"${new Date(t.updatedAt).toLocaleString()}"`
+      ];
+      csv += row.join(',') + '\n';
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'tickets_export.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  // Init
+  onRoleChange();
+</script>
+
+</body>
+</html>

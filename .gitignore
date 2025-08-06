@@ -1,0 +1,21 @@
+# Node.js dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Runtime files
+*.pid
+*.seed
+
+# Excel data file (runtime-generated)
+tickets.xlsx
+
+# OS system files
+.DS_Store
+Thumbs.db
+
+# Optional: Ignore environment variables file if you create one
+.env
